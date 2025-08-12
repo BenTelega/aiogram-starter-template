@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gift Go — Demo UI</title>
+    <style>
+        :root {
+            --bg: #0f0f10;
+            --card: #141416;
+            --muted: #9aa0a6;
+            --accent: #39a6ff;
+            --accent-2: #00c2ff;
+            --glass: rgba(255, 255, 255, 0.03);
+            --pill: #1b1b1c;
+            --green: #2ecc71;
+            --danger: #ff6b6b;
+            --radius: 14px;
+            --nav-height: 68px;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(180deg, var(--bg), #070708);
+            color: #e6e8eb;
+        }
+
+        .app {
+            max-width: 420px;
+            margin: 6px auto;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        /* top header */
+        .profile {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: linear-gradient(180deg, var(--card), #0f0f10);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex: 0 0 56px;
+            border: 2px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-info {
+            flex: 1
+        }
+
+        .name {
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+
+        .lvl {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .balance {
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .crystal {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(90deg, #0f5ea6, #0bb0ff);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* bet selector */
+        .bets {
+            display: flex;
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .bet {
+            flex: 1;
+            background: var(--pill);
+            padding: 10px 12px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            border: 2px solid transparent;
+        }
+
+        .bet.active {
+            background: linear-gradient(180deg, #111827, #0b1220);
+            border-color: rgba(57, 166, 255, 0.18);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        /* item carousel */
+        .carousel {
+            background: linear-gradient(180deg, #0e1012, #0b0b0c);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+
+        .items {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 6px;
+        }
+
+        .item {
+            min-width: 160px;
+            min-height: 180px;
+            background: linear-gradient(180deg, #121315, #0b0b0c);
+            border-radius: 12px;
+            padding: 12px;
+            box-sizing: border-box;
+            scroll-snap-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .item .img {
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+        }
+
+        .item .price {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            align-items: center;
+            margin-top: 6px;
+            font-weight: 700;
+        }
+
+        /* main action row */
+        .action-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .go-btn {
+            flex: 1;
+            padding: 14px;
+            background: var(--accent);
+            color: #031024;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 10px 24px rgba(57, 166, 255, 0.14);
+        }
+
+        .go-btn.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+            background: linear-gradient(90deg, #2c2c2c, #1c1c1c);
+            color: var(--muted);
+        }
+
+        .demo-toggle {
+            background: var(--card);
+            padding: 8px 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 92px;
+            justify-content: center;
+        }
+
+        .switch {
+            width: 38px;
+            height: 20px;
+            background: #222;
+            border-radius: 999px;
+            padding: 3px;
+            position: relative;
+        }
+
+        .switch .dot {
+            width: 14px;
+            height: 14px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            left: 3px;
+            top: 3px;
+            transition: all .18s;
+        }
+
+        .switch.on {
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+
+        .switch.on .dot {
+            left: 21px;
+            background: white;
+        }
+
+        /* "вы можете выиграть" probability line */
+        .prob-title {
+            color: var(--muted);
+            text-align: center;
+            margin: 8px 0 6px 0;
+        }
+
+        .probs {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 10px;
+            background: var(--glass);
+            border-radius: 12px;
+        }
+
+        .prob {
+            min-width: 120px;
+            background: #0f1113;
+            border-radius: 10px;
+            padding: 10px;
+            border: 2px solid rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .prob .icon {
+            font-size: 36px;
+            margin-bottom: 6px;
+        }
+
+        .prob .pct {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .prob .pprice {
+            font-weight: 700;
+            background: linear-gradient(90deg, #08314a, #065c86);
+            padding: 6px 8px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        /* bottom nav */
+        .bottom-nav {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 12px;
+            width: 100%;
+            max-width: 420px;
+            height: var(--nav-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-inner {
+            background: linear-gradient(180deg, #0b0b0d, #0a0a0b);
+            width: calc(100% - 28px);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            gap: 12px;
+            justify-content: space-around;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .nav-btn {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .nav-btn.active {
+            color: var(--accent-2);
+            font-weight: 700;
+        }
+
+        /* scrollbar tiny */
+        .items::-webkit-scrollbar,
+        .probs::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .items::-webkit-scrollbar-thumb,
+        .probs::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+        }
+
+        /* responsive small */
+        @media (max-width:360px) {
+            .item {
+                min-width: 140px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app" role="application" aria-label="Gift Go UI demo">
+        <!-- Profile / balance -->
+        <div class="profile" aria-hidden="false">
+            <div class="avatar"><img
+                    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect rx='100' width='100%' height='100%' fill='%23222' /><text x='50%' y='55%' font-size='80' fill='%23fff' text-anchor='middle' font-family='Arial' dy='.35em'>B</text></svg>"
+                    alt="avatar"></div>
+            <div class="profile-info">
+                <p class="name">Ben</p>
+                <p class="lvl">Ур. 1 • прогресс</p>
+            </div>
+            <div style="text-align:right">
+                <div class="balance">15 <span class="crystal" title="кристаллы">💎</span></div>
+            </div>
+        </div>
+
+        <!-- bets -->
+        <div class="bets" role="tablist" aria-label="Быстрые ставки">
+            <div class="bet active" data-value="25">25 💎</div>
+            <div class="bet" data-value="50">50 💎</div>
+            <div class="bet" data-value="100">100 💎</div>
+            <div class="bet" data-value="250">250 💎</div>
+        </div>
+
+        <!-- carousel -->
+        <div class="carousel">
+            <div class="items" id="items">
+                <div class="item">
+                    <div class="img">💍</div>
+                    <div style="text-align:center">
+                        <div>Кольцо</div>
+                        <div class="price">100 <span class="crystal">💎</span></div>
+                    </div>
+                </div>
+
+                <div class="item">
+                    <div class="img">🧸</div>
+                    <div style="text-align:center">
+                        <div>Медвежонок</div>
+                        <div class="price">15 <span class="crystal">💎</span></div>
+                    </div>
+                </div>
+
+                <div class="item">
+                    <div class="img">🏆</div>
+                    <div style="text-align:center">
+                        <div>Кубок</div>
+                        <div class="price">100 <span class="crystal">💎</span></div>
+                    </div>
+                </div>
+
+                <div class="item">
+                    <div class="img">⭐</div>
+                    <div style="text-align:center">
+                        <div>Эксклюзив</div>
+                        <div class="price">250 <span class="crystal">💎</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- action -->
+        <div class="action-row">
+            <button id="go" class="go-btn">Мне повезёт, Go! 25 💎</button>
+            <div class="demo-toggle" title="Demo">
+                <div>DEMO</div>
+                <div class="switch" id="demoSwitch" aria-pressed="false">
+                    <div class="dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prob-title">Вы можете выиграть...</div>
+        <div class="probs" id="probs">
+            <div class="prob">
+                <div class="icon">⭐</div>
+                <div class="pct">0.27%</div>
+                <div class="pprice">250 💎</div>
+            </div>
+            <div class="prob">
+                <div class="icon">🔷</div>
+                <div class="pct">0.72%</div>
+                <div class="pprice">150 💎</div>
+            </div>
+            <div class="prob">
+                <div class="icon">🏆</div>
+                <div class="pct">2.01%</div>
+                <div class="pprice">100 💎</div>
+            </div>
+            <div class="prob">
+                <div class="icon">🧸</div>
+                <div class="pct">15.00%</div>
+                <div class="pprice">15 💎</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- bottom nav -->
+    <div class="bottom-nav" aria-hidden="false">
+        <div class="nav-inner">
+            <div class="nav-btn"><span>🏆</span>
+                <div>Лидеры</div>
+            </div>
+            <div class="nav-btn"><span>🎁</span>
+                <div>Розыгрыши</div>
+            </div>
+            <div class="nav-btn active"><span>🎲</span>
+                <div>Играть</div>
+            </div>
+            <div class="nav-btn"><span>📋</span>
+                <div>Задания</div>
+            </div>
+            <div class="nav-btn"><span>👤</span>
+                <div>Профиль</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // state
+        let balance = 15; // initial crystals
+        let selectedBet = 25;
+        let demo = false;
+
+        // elements
+        const betEls = document.querySelectorAll('.bet');
+        const goBtn = document.getElementById('go');
+        const demoSwitch = document.getElementById('demoSwitch');
+        const balanceEl = document.querySelector('.balance');
+
+        function updateUI() {
+            // update active bet visuals + button label
+            betEls.forEach(b => {
+                const v = +b.dataset.value;
+                b.classList.toggle('active', v === selectedBet);
+            });
+            goBtn.textContent = `Мне повезёт, Go! ${selectedBet} 💎`;
+
+            // enable if enough balance OR demo on
+            if (demo || balance >= selectedBet) {
+                goBtn.classList.remove('disabled');
+                goBtn.disabled = false;
+            } else {
+                goBtn.classList.add('disabled');
+                goBtn.disabled = true;
+            }
+            // update balance number in profile
+            balanceEl.innerHTML = `${balance} <span class="crystal">💎</span>`;
+        }
+
+        // bets click
+        betEls.forEach(b => {
+            b.addEventListener('click', () => {
+                selectedBet = +b.dataset.value;
+                updateUI();
+            });
+        });
+
+        // demo toggle
+        demoSwitch.addEventListener('click', () => {
+            demo = !demo;
+            demoSwitch.classList.toggle('on', demo);
+            demoSwitch.setAttribute('aria-pressed', String(demo));
+            updateUI();
+        });
+
+        // GO click: animate a simple "draw" and simulate a random win based on shown probabilities
+        goBtn.addEventListener('click', async () => {
+            if (goBtn.disabled) return;
+            // consume unless demo
+            if (!demo) {
+                balance -= selectedBet;
+                updateUI();
+            }
+            goBtn.disabled = true;
+            goBtn.textContent = 'Крутится...';
+            // simple fake spinner: scroll carousel a bit
+            const items = document.getElementById('items');
+            items.scrollBy({ left: 160 * (Math.random() * 5 + 2), behavior: 'smooth' });
+
+            // small delay
+            await new Promise(r => setTimeout(r, 1200));
+
+            // choose prize probabilistically (demo probabilities from DOM)
+            const probs = [
+                { name: 'Эксклюзив', pct: 0.27, price: 250, emoji: '⭐' },
+                { name: 'Crystals', pct: 0.72, price: 150, emoji: '🔷' },
+                { name: 'Кубок', pct: 2.01, price: 100, emoji: '🏆' },
+                { name: 'Медвежонок', pct: 15.0, price: 15, emoji: '🧸' },
+                // fallback common loot
+                { name: 'Мелочь', pct: 82.0, price: 5, emoji: '✨' }
+            ];
+            // normalize to sum 100
+            const total = probs.reduce((s, p) => s + p.pct, 0);
+            const r = Math.random() * total;
+            let acc = 0, chosen = probs[probs.length - 1];
+            for (const p of probs) {
+                acc += p.pct;
+                if (r <= acc) { chosen = p; break; }
+            }
+
+            // show result (tiny toast)
+            const toast = document.createElement('div');
+            toast.style.position = 'fixed';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.bottom = '110px';
+            toast.style.padding = '12px 18px';
+            toast.style.borderRadius = '12px';
+            toast.style.background = 'linear-gradient(90deg,#111827,#0b1220)';
+            toast.style.boxShadow = '0 8px 30px rgba(0,0,0,0.6)';
+            toast.style.zIndex = 9999;
+            toast.innerHTML = `<strong style="display:block;font-size:16px;margin-bottom:6px">Вы выиграли ${chosen.emoji} ${chosen.name}</strong><span style="color:var(--muted)">${chosen.price} 💎</span>`;
+            document.body.appendChild(toast);
+
+            // credit prize to balance
+            balance += chosen.price;
+            updateUI();
+
+            // remove toast after time
+            setTimeout(() => { toast.remove(); updateUI(); }, 2400);
+
+            // restore button
+            setTimeout(() => { updateUI(); }, 800);
+        });
+
+        // initial render
+        updateUI();
+    </script>
+</body>
+
+</html>
